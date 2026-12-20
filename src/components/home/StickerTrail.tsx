@@ -24,8 +24,8 @@ const STICKERS = [
 ]
 
 const GAP = 76
-const LIFE = 2600
-const FADE = 640
+const LIFE = 700
+const FADE = 250
 
 type Stamp = {
   id: number
