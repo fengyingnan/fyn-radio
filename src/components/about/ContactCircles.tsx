@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 
 const contacts = [
-  { id: 'wechat', label: '微信', value: '微信号待补充' },
-  { id: 'phone', label: '电话', value: '电话待补充' },
-  { id: 'email', label: '邮箱', value: '邮箱待补充' },
+  { id: 'wechat', label: '微信', value: 'RitaFYN_2002' },
+  { id: 'phone', label: '电话', value: '+86 15068553756' },
+  { id: 'email', label: '邮箱', value: 'fengyingnan_rita@163.com' },
 ] as const
 
 const iconClass = 'h-3.5 w-3.5'
