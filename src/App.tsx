@@ -1,11 +1,12 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { PageShell } from './components/layout/PageShell'
 import { routerBasename } from './lib/publicUrl'
-import { About } from './pages/About'
+const About = lazy(() => import('./pages/About').then(module => ({ default: module.About })))
 import { Home } from './pages/Home'
-import { NotFound } from './pages/NotFound'
-import { ProjectDetail } from './pages/ProjectDetail'
-import { Records } from './pages/Records'
+const NotFound = lazy(() => import('./pages/NotFound').then(module => ({ default: module.NotFound })))
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail').then(module => ({ default: module.ProjectDetail })))
+const Records = lazy(() => import('./pages/Records').then(module => ({ default: module.Records })))
 
 export default function App() {
   return (
@@ -13,10 +14,10 @@ export default function App() {
       <Routes>
         <Route element={<PageShell />}>
           <Route index element={<Home />} />
-          <Route path="records" element={<Records />} />
-          <Route path="project/:slug" element={<ProjectDetail />} />
-          <Route path="about" element={<About />} />
-          <Route path="*" element={<NotFound />} />
+          <Route path="records" element={<Suspense fallback={null}><Records /></Suspense>} />
+          <Route path="project/:slug" element={<Suspense fallback={null}><ProjectDetail /></Suspense>} />
+          <Route path="about" element={<Suspense fallback={null}><About /></Suspense>} />
+          <Route path="*" element={<Suspense fallback={null}><NotFound /></Suspense>} />
         </Route>
       </Routes>
     </BrowserRouter>

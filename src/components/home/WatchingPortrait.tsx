@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
-import headMask from '../../assets/head-mask.png'
-import homeBg from '../../assets/home-bg.jpg'
-import lookForward from '../../assets/look-forward.jpg'
-import lookLeft from '../../assets/look-left.jpg'
-import lookRight from '../../assets/look-right.jpg'
-import lookUp from '../../assets/look-up.jpg'
+import headMask from '../../assets/head-mask.webp'
+import homeBg from '../../assets/home-bg.webp'
+import lookForward from '../../assets/look-forward.webp'
+import lookLeft from '../../assets/look-left.webp'
+import lookRight from '../../assets/look-right.webp'
+import lookUp from '../../assets/look-up.webp'
 
 const IMG_W = 1024
 const IMG_H = 440
@@ -92,7 +92,7 @@ export function WatchingPortrait() {
     const measure = () => {
       const rect = stage.getBoundingClientRect()
       layout = coverLayout(rect.width, rect.height)
-      const dpr = Math.min(window.devicePixelRatio || 1, 3)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.max(1, Math.round(rect.width * dpr))
       canvas.height = Math.max(1, Math.round(rect.height * dpr))
       canvas.style.width = `${rect.width}px`
@@ -150,6 +150,18 @@ export function WatchingPortrait() {
       ctx.drawImage(layer, 0, 0)
     }
 
+    let posesLoading = false
+    const loadPoses = () => {
+      if (posesLoading || reduce.matches) return
+      posesLoading = true
+      Promise.all([loadImage(headMask), loadImage(lookLeft), loadImage(lookRight), loadImage(lookUp), loadImage(lookForward)])
+        .then(([mask, left, right, up, forward]) => {
+          if (disposed) return
+          Object.assign(images, { mask, left, right, up, forward })
+          paint()
+        }).catch(() => { posesLoading = false })
+    }
+
     const onMove = (event: PointerEvent) => {
       if (reduce.matches || layout.w === 0) return
       const rect = stage.getBoundingClientRect()
@@ -162,21 +174,31 @@ export function WatchingPortrait() {
       engaged = true
       target.x = clamp(dx / Math.max(spanX, 1))
       target.y = clamp(dy / Math.max(spanY, 1))
+      loadPoses()
+      if (!frame) frame = requestAnimationFrame(tick)
     }
 
     const onLeave = () => {
       engaged = false
       target.x = 0
       target.y = 0
+      current.x = 0
+      current.y = 0
+      shown = null
+      cancelAnimationFrame(frame)
+      frame = 0
+      paint()
     }
 
     const tick = () => {
+      frame = 0
       if (disposed) return
       current.x += (target.x - current.x) * 0.18
       current.y += (target.y - current.y) * 0.18
       shown = targetPose(current, engaged)
       paint()
-      frame = requestAnimationFrame(tick)
+      if (Math.abs(target.x - current.x) + Math.abs(target.y - current.y) > 0.002)
+        frame = requestAnimationFrame(tick)
     }
 
     measure()
@@ -186,31 +208,14 @@ export function WatchingPortrait() {
     })
     observer.observe(stage)
 
-    Promise.all([
-      loadImage(homeBg),
-      loadImage(headMask),
-      loadImage(lookLeft),
-      loadImage(lookRight),
-      loadImage(lookUp),
-      loadImage(lookForward),
-    ])
-      .then(([base, mask, left, right, up, forward]) => {
-        if (disposed) return
-        images.base = base
-        images.mask = mask
-        images.left = left
-        images.right = right
-        images.up = up
-        images.forward = forward
-        paint()
-      })
-      .catch(() => {
-        paint()
-      })
+    loadImage(homeBg).then(base => {
+      if (disposed) return
+      images.base = base
+      paint()
+    }).catch(() => {})
 
     window.addEventListener('pointermove', onMove)
     document.documentElement.addEventListener('pointerleave', onLeave)
-    frame = requestAnimationFrame(tick)
 
     return () => {
       disposed = true
@@ -222,7 +227,7 @@ export function WatchingPortrait() {
   }, [])
 
   return (
-    <div ref={stageRef} className="absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div ref={stageRef} className="absolute inset-0 overflow-hidden bg-[#140814] bg-cover bg-[position:70%_46%]" style={{ backgroundImage: `url(${homeBg})` }} aria-hidden="true">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   )
