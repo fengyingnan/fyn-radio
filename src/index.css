@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy: #6b1f2a;
+  --color-cream: #f3e8d7;
+  --color-forest: #263a2d;
+  --color-charcoal: #1a1918;
+  --color-umber: #8b6048;
+  --font-sans: "Instrument Sans", "Avenir Next", "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", "Iowan Old Style", Palatino, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background: #1a1918;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background: #1a1918;
+    color: #f3e8d7;
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    min-height: 100svh;
+  }
+
+  ::selection {
+    background: #6b1f2a;
+    color: #f3e8d7;
+  }
+
+  :focus-visible {
+    outline: 2px solid #6b1f2a;
+    outline-offset: 3px;
+  }
+}
+
+.y2k-slam {
+  font-style: italic;
+  letter-spacing: -0.04em;
+  transform: skewX(-8deg);
+  transform-origin: left center;
+}
+
+.crt-scan {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.045) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: overlay;
+}
+
+.crt-vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.46) 100%);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 80;
+  transform: translateY(-160%);
+  background: #f3e8d7;
+  color: #1a1918;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.fyn-lamp {
+  width: 0.55rem;
+  height: 0.55rem;
+  background: #6b1f2a;
+  animation: fyn-lamp 1.6s steps(2, end) infinite;
+}
+
+@keyframes fyn-lamp {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.fyn-meter {
+  display: flex;
+  width: 8.5rem;
+  height: 2.25rem;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+.fyn-meter span {
+  display: block;
+  width: 3px;
+  max-height: 100%;
+  background: #f3e8d7;
+  transform-origin: bottom;
+  transform: scaleY(0.45);
+}
+
+.fyn-meter[data-live="true"] span {
+  animation-name: fyn-meter;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes fyn-meter {
+  0%,
+  100% {
+    transform: scaleY(0.22);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.fyn-dial {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fyn-dial:focus {
+  outline: none;
+}
+
+.fyn-dial:focus-visible {
+  outline: 2px solid #6b1f2a;
+  outline-offset: 4px;
+}
+
+.fyn-dial::-webkit-slider-runnable-track {
+  height: 1px;
+  background: rgba(243, 232, 215, 0.45);
+}
+
+.fyn-dial::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border: 2px solid #f3e8d7;
+  border-radius: 50%;
+  background: #6b1f2a;
+  box-shadow: 0 0 0 4px #1a1918;
+}
+
+.fyn-dial::-moz-range-track {
+  height: 1px;
+  background: rgba(243, 232, 215, 0.45);
+  border: none;
+}
+
+.fyn-dial::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f3e8d7;
+  border-radius: 50%;
+  background: #6b1f2a;
+}
+
+.shelf-stage {
+  perspective: 1280px;
+  perspective-origin: 50% 42%;
+  touch-action: pan-y;
+}
+
+.disc-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fyn-lamp,
+  .fyn-meter[data-live="true"] span {
+    animation: none !important;
+  }
+}
