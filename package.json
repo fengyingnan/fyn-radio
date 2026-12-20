@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:pages": "tsc -b && GITHUB_PAGES=1 vite build && cp dist/index.html dist/404.html",
+    "build:pages": "tsc -b && GITHUB_PAGES=1 vite build --config vite.publish.config.mjs --configLoader native && cp dist/index.html dist/404.html",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:root": "tsc -b && GITHUB_PAGES=0 vite build --config vite.publish.config.mjs --configLoader native && cp dist/index.html dist/404.html"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
