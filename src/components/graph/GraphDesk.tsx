@@ -1,22 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-
-type GraphLink = {
-  host: string
-  url: string
-  label: string
-}
+import {
+  askStaticGraph,
+  graphStatusFromData,
+  isKpopGraphData,
+  type GraphAnswer,
+  type GraphLink,
+  type KpopGraphData,
+} from '../../lib/kpopGraph'
+import { publicUrl } from '../../lib/publicUrl'
 
 type GraphMessage = {
   id: string
   role: 'guide' | 'you'
   text: string
-  links?: GraphLink[]
-}
-
-type GraphAnswer = {
-  ok: boolean
-  connected: boolean
-  reply: string
   links?: GraphLink[]
 }
 
@@ -28,6 +24,25 @@ const hints = [
   'SM Entertainment 有哪些艺人',
   'FYN喜欢哪个',
 ]
+
+let graphPromise: Promise<KpopGraphData> | null = null
+
+function loadGraph() {
+  if (!graphPromise) {
+    graphPromise = fetch(publicUrl('/kpop-graph.json'))
+      .then(async (response) => {
+        if (!response.ok) throw new Error('graph missing')
+        const data: unknown = await response.json()
+        if (!isKpopGraphData(data)) throw new Error('graph invalid')
+        return data
+      })
+      .catch((error: unknown) => {
+        graphPromise = null
+        throw error
+      })
+  }
+  return graphPromise
+}
 
 export function GraphDesk() {
   const [draft, setDraft] = useState('')
@@ -44,13 +59,12 @@ export function GraphDesk() {
 
   useEffect(() => {
     let cancelled = false
-    fetch('/api/kpop/status')
-      .then((response) => response.json() as Promise<GraphAnswer>)
-      .then((data) => {
-        if (!cancelled) setStatus(data.reply)
+    loadGraph()
+      .then((graph) => {
+        if (!cancelled) setStatus(graphStatusFromData(graph).reply)
       })
       .catch(() => {
-        if (!cancelled) setStatus('图谱入口没有响应。')
+        if (!cancelled) setStatus('图谱数据没有载入。')
       })
     return () => {
       cancelled = true
@@ -73,12 +87,22 @@ export function GraphDesk() {
     ])
 
     try {
-      const response = await fetch('/api/kpop/ask', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message }),
-      })
-      const data = (await response.json()) as GraphAnswer
+      if (message.length > 180) {
+        const data: GraphAnswer = {
+          ok: false,
+          connected: true,
+          reply: '这句太长了。图谱认名字，不认小作文。',
+        }
+        setStatus(data.reply)
+        setMessages((current) => [
+          ...current,
+          { id: `guide-${current.length}`, role: 'guide', text: data.reply },
+        ])
+        return
+      }
+
+      const graph = await loadGraph()
+      const data = askStaticGraph(graph, message)
       setStatus(data.connected ? '图谱已接通' : data.reply)
       setMessages((current) => [
         ...current,
