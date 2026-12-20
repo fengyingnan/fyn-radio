@@ -76,7 +76,7 @@ export function Home() {
               Knowledge isn't free, you should pay attention.
             </p>
             <div className="mt-8 flex flex-col items-start gap-3">
-              <StationLink to="/records">Explore My Records 【作品集】</StationLink>
+              <StationLink to="/records">作品集</StationLink>
               <a
                 href={publicUrl('/fyn-resume.pdf')}
                 download="冯樱楠-个人简历.pdf"
