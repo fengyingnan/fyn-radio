@@ -129,6 +129,8 @@ export const projects: Project[] = [
     cover: commerce,
     summary: '一个内容工作流生产台',
     description: '内容生产工作台，仍在持续试验中......',
+    link: 'https://fengyingnan.github.io/fyn-radio/',
+    linkLabel: '打开网站',
   },
 ]
 
