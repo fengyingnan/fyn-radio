@@ -27,7 +27,7 @@ export function ExperienceGraph({
   return (
     <section className="mt-10" aria-labelledby="experience-graph-title">
       <h3 id="experience-graph-title" className="font-serif text-3xl">{name}知识图谱</h3>
-      <p className="mt-2 text-sm text-charcoal/70">选择一个主题，查看关联关键词、资料来源和对应问答。</p>
+      <p className="mt-2 text-sm text-charcoal/70">选择一个主题，查看关联关键词和对应问答。</p>
       <div className="relative mt-5 h-[340px] border border-charcoal/20 bg-cream md:h-[390px]">
         <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {entries.map((entry, index) => {
@@ -59,7 +59,6 @@ export function ExperienceGraph({
           <span className="text-charcoal/70">关联主题</span>
           {related.map(entry => <button key={entry.id} type="button" onClick={() => onSelect(entry.id)} className="text-burgundy underline">{entry.title}</button>)}
         </div>}
-        <p className="mt-3 text-sm text-charcoal/70">资料来源 · {selected.source}</p>
       </div>}
     </section>
   )

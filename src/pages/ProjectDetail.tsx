@@ -1,6 +1,5 @@
 import { Link, useParams } from 'react-router'
 import { PlatformDesk } from '../components/graph/PlatformDesk'
-import { LvyueDesk } from '../components/graph/LvyueDesk'
 import { GraphDesk } from '../components/graph/GraphDesk'
 import { PageCopy } from '../components/layout/PageCopy'
 import { InteractiveSleeve } from '../components/records/RecordItem'
@@ -97,7 +96,7 @@ export function ProjectDetail() {
         ) : null}
 
         {project.slug === 'kpop-graph' ? <GraphDesk /> : null}
-        {project.slug === 'lvyue' ? <LvyueDesk /> : null}
+        {project.slug === 'lvyue' && <PlatformDesk key="lvyue" platform="lvyue" />}
         {(project.slug === 'mafengwo' || project.slug === 'xiaohongshu') && <PlatformDesk key={project.slug} platform={project.slug} />}
 
         <div className="mt-20 grid border-t border-charcoal/15 sm:grid-cols-2">
